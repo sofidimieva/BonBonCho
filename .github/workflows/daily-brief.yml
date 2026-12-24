@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "bonboncho-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add state.json out/ assets/
+          git add state.json out/ edition_latest.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
