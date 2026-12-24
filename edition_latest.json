@@ -1,0 +1,102 @@
+{
+  "edition": 1,
+  "date": "24 декември 2026",
+  "economist_stories": [
+    {
+      "source": "economist",
+      "short_headline": "Which economy topped the global rankings in 2026?",
+      "summary": "The Economist evaluates major economies using GDP growth, stock-market returns, inflation, and employment data. The annual ranking highlights how nations navigated shifting monetary conditions and global trade pressures throughout 2026.",
+      "bullets": [
+        "Assesses GDP, inflation, stocks, and job growth",
+        "Highlights top global performers of 2026"
+      ]
+    },
+    {
+      "source": "economist",
+      "short_headline": "How AI is redrawing corporate boundaries",
+      "summary": "Artificial intelligence is transforming how firms organize work and decide what to build in-house versus outsource. Lower coordination costs could shrink giant conglomerates while empowering smaller, specialized teams.",
+      "bullets": [
+        "AI lowers internal coordination and transaction costs",
+        "Smaller agile firms gain edge over huge conglomerates"
+      ]
+    },
+    {
+      "source": "economist",
+      "short_headline": "Europe's banks rival Wall Street more than assumed",
+      "summary": "European lenders often suffer from Wall Street envy, yet their underlying performance compares favorably to American peers. Improved profitability and resilient balance sheets suggest the transatlantic gap is narrower than many investors assume.",
+      "bullets": [
+        "European lenders show surprisingly strong returns",
+        "Transatlantic banking gap is narrower than thought"
+      ]
+    },
+    {
+      "source": "economist",
+      "short_headline": "Europe struggles to diversify China supply chains",
+      "summary": "The European Union is working to reduce critical economic dependencies on China across manufacturing and strategic goods. However, shifting established trade routes and building alternative industrial capacity is proving slow and costly.",
+      "bullets": [
+        "EU aims to cut key economic reliance on China",
+        "Reshoring and new trade routes remain costly"
+      ]
+    },
+    {
+      "source": "economist",
+      "short_headline": "Young workers are AI-proofing their future careers",
+      "summary": "Even before artificial intelligence fully reshapes white-collar employment, young people are actively adjusting what they study and train for. Many are pivoting toward skills and fields less exposed to automation.",
+      "bullets": [
+        "Students shift studies ahead of AI job disruption",
+        "Focus grows on skills resistant to automation"
+      ]
+    }
+  ],
+  "capital_stories": [
+    {
+      "source": "capital",
+      "short_headline": "Все повече българи избират да се завърнат у дома",
+      "summary": "Данните показват нарастващ брой българи, които след години в чужбина решават да се приберат в страната. Основните двигатели са семейството, новите професионални възможности и търсенето на по-смислен живот, въпреки предизвикателствата при реадаптацията.",
+      "bullets": [
+        "Повече българи се връщат от чужбина",
+        "Търсят семейна среда и кариерно развитие"
+      ]
+    },
+    {
+      "source": "capital",
+      "short_headline": "БНБ прогнозира по-слаб растеж и по-висока инфлация",
+      "summary": "Българската народна банка очаква забавяне на икономическата активност и по-устойчив ръст на цените. Според актуалната прогноза на централната банка растежът на БВП през 2027 г. ще се забави до 2,3%.",
+      "bullets": [
+        "БВП се очаква да нарасне с 2,3% през 2027 г.",
+        "Инфлационният натиск остава сравнително висок"
+      ]
+    },
+    {
+      "source": "capital",
+      "short_headline": "Държавата мести танкера Kairos в Бургаския залив",
+      "summary": "Изпълнителна агенция \"Морска администрация\" обяви обществена поръчка за преместването на заседналия край Созопол танкер Kairos. Прогнозната стойност на операцията по буксировка е 1,6 млн. евро без ДДС.",
+      "bullets": [
+        "Поръчка за 1,6 млн. евро без ДДС за буксировка",
+        "Корабът заседна край Созопол на 28 ноември"
+      ]
+    },
+    {
+      "source": "capital",
+      "short_headline": "БАСЕЛ предупреждава за хаос с екотаксите за техника",
+      "summary": "Неяснотите около екотаксите за електроника продължават след спирането на намалението им на 18 декември. Българската асоциация на електротехниката и електрониката поиска спешни мерки от правителството заради риска от по-високи цени за потребителите.",
+      "bullets": [
+        "Бизнесът настоява за спешна намеса на властта",
+        "Има риск от поскъпване на електроуредите"
+      ]
+    },
+    {
+      "source": "capital",
+      "short_headline": "Три нови магистратски сдружения за една година",
+      "summary": "След три десетилетия с едва пет професионални организации на магистрати, през 2026 г. в България се появиха три нови сдружения. Тенденцията отразява опитите за нова легитимация и пренареждане на влиянието в съдебната система.",
+      "bullets": [
+        "Създадени са три нови организации през 2026 г.",
+        "Показва разделение и търсене на влияние в системата"
+      ]
+    }
+  ],
+  "trivia": {
+    "question": "Why did the world's shortest war last less than 45 minutes?",
+    "story": "The Anglo-Zanzibar War of August 27, 1896, lasted between 38 and 45 minutes, making it the shortest recorded war in history. It erupted after Sultan Khalid bin Barghash took power in Zanzibar without British approval, defying an ultimatum to step down. British warships opened fire on the royal palace at 9:02 a.m., quickly destroying its defenses and forcing a surrender before 9:45 a.m."
+  }
+}
