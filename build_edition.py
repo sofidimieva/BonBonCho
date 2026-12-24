@@ -234,28 +234,42 @@ def wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFon
 
 
 def draw_swirl(draw: ImageDraw.ImageDraw, cx: int, cy: int, flip_x: int = 1) -> None:
-    for offset in (-2, 0, 2):
-        pts = [
-            (cx + flip_x * 0, cy + offset),
-            (cx + flip_x * 22, cy - 18 + offset),
-            (cx + flip_x * 52, cy - 14 + offset),
-            (cx + flip_x * 74, cy + 6 + offset),
-            (cx + flip_x * 96, cy - 12 + offset),
-            (cx + flip_x * 116, cy - 4 + offset),
-        ]
-        draw.line(pts, fill=0, width=2 if offset == 0 else 1)
-    draw.arc(
-        [
-            min(cx, cx + flip_x * 38),
-            cy - 26,
-            max(cx, cx + flip_x * 38),
-            cy + 6,
-        ],
-        start=0 if flip_x > 0 else 180,
-        end=180 if flip_x > 0 else 360,
-        fill=0,
-        width=2,
+    def bezier(p0, p1, p2, p3, steps=40):
+        pts = []
+        for i in range(steps + 1):
+            t = i / steps
+            u = 1 - t
+            x = u**3 * p0[0] + 3 * u**2 * t * p1[0] + 3 * u * t**2 * p2[0] + t**3 * p3[0]
+            y = u**3 * p0[1] + 3 * u**2 * t * p1[1] + 3 * u * t**2 * p2[1] + t**3 * p3[1]
+            pts.append((x, y))
+        return pts
+
+    # Main graceful S-curve sweep
+    main_curve = bezier(
+        (cx + flip_x * 4, cy + 4),
+        (cx + flip_x * 38, cy - 22),
+        (cx + flip_x * 78, cy + 20),
+        (cx + flip_x * 116, cy - 6),
     )
+    for i in range(len(main_curve) - 1):
+        # Taper line width slightly from thicker middle to fine tip
+        w = 3 if 8 <= i <= 26 else (2 if 4 <= i <= 34 else 1)
+        draw.line([main_curve[i], main_curve[i + 1]], fill=0, width=w)
+
+    # Secondary upper delicate curl
+    top_curl = bezier(
+        (cx + flip_x * 18, cy - 4),
+        (cx + flip_x * 36, cy - 24),
+        (cx + flip_x * 68, cy - 20),
+        (cx + flip_x * 78, cy - 6),
+    )
+    draw.line(top_curl, fill=0, width=1)
+
+    # Tiny terminal teardrop dots
+    for dx, dy, r in ((117, -6, 2), (78, -6, 2)):
+        px, py = cx + flip_x * dx, cy + dy
+        draw.ellipse([px - r, py - r, px + r, py + r], fill=0)
+        
 
 
 def format_bg_date(dt: datetime) -> str:
@@ -287,7 +301,7 @@ def render_front_page(data: dict, edition: int, date_str: str, out_path: Path) -
     mb = d.textbbox((0, 0), meta, font=f_date)
     d.text(((W - (mb[2] - mb[0])) // 2, 72), meta, font=f_date, fill=0)
 
-    subtitle = "Днешните новини с любов за теб, моето бонбонче, ги подбрах с кеф"
+    subtitle = "малко новини, кафе и много целувки"
     sb = d.textbbox((0, 0), subtitle, font=f_sub)
     d.text(((W - (sb[2] - sb[0])) // 2, 95), subtitle, font=f_sub, fill=0)
 
