@@ -1,0 +1,48 @@
+name: Daily Bonboncho Edition
+
+on:
+  schedule:
+    - cron: "30 5 * * *" # 07:30 EET (UTC+2)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system fonts (Cyrillic support)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build daily edition
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+        run: python build_edition.py
+
+      - name: Commit and push updated edition
+        run: |
+          git config user.name "bonboncho-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state.json out/ assets/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          EDITION=$(python -c 'import json; print(json.load(open("state.json"))["edition"])')
+          git commit -m "Publish Bonboncho Times edition #${EDITION}"
+          git push
