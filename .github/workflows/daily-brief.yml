@@ -31,18 +31,19 @@ jobs:
       - name: Build daily edition
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python build_edition.py
 
       - name: Commit and push updated edition
         run: |
           git config user.name "bonboncho-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add state.json out/ edition_latest.json
+          git add -f out/
+          git add state.json edition_latest.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          EDITION=$(python -c 'import json; print(json.load(open("state.json"))["edition"])')
-          git commit -m "Publish Bonboncho Times edition #${EDITION}"
+          NEXT_EDITION=$(python -c 'import json; print(json.load(open("state.json"))["edition"])')
+          git commit -m "Publish Bonboncho Times (next edition #${NEXT_EDITION})"
           git push
