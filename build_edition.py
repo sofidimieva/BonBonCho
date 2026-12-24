@@ -279,6 +279,7 @@ def format_bg_date(dt: datetime) -> str:
 def render_front_page(data: dict, edition: int, date_str: str, out_path: Path) -> None:
     img = Image.new("L", (W, H), 255)
     d = ImageDraw.Draw(img)
+    d.fontmode = "1"  # Crisp pixel-aligned text for 1-bit ePaper (no gray blur)
 
     f_mast = pick_font(FONT_CANDIDATES_SERIF, 36)
     f_date = pick_font(FONT_CANDIDATES_BOLD, 16)
