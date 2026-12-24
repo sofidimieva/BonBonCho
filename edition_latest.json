@@ -1,102 +1,102 @@
 {
-  "edition": 1,
+  "edition": 2,
   "date": "24 декември 2026",
   "economist_stories": [
     {
       "source": "economist",
-      "short_headline": "Which economy topped the global rankings in 2026?",
-      "summary": "The Economist evaluates major economies using GDP growth, stock-market returns, inflation, and employment data. The annual ranking highlights how nations navigated shifting monetary conditions and global trade pressures throughout 2026.",
+      "short_headline": "Which economy performed best in 2026?",
+      "summary": "The Economist's annual ranking evaluates rich countries across GDP growth, stock-market returns, inflation, and employment. The 2026 assessment reveals unexpected winners that balanced steady prices with resilient job markets.",
       "bullets": [
-        "Assesses GDP, inflation, stocks, and job growth",
-        "Highlights top global performers of 2026"
+        "Measures GDP, stocks, inflation, and jobs",
+        "Highlights resilient economies in 2026"
       ]
     },
     {
       "source": "economist",
-      "short_headline": "How AI is redrawing corporate boundaries",
-      "summary": "Artificial intelligence is transforming how firms organize work and decide what to build in-house versus outsource. Lower coordination costs could shrink giant conglomerates while empowering smaller, specialized teams.",
+      "short_headline": "AI is set to redraw the boundaries of firms",
+      "summary": "Artificial intelligence is changing not only how tasks are done inside businesses, but also which activities companies keep in-house versus outsource. Lower coordination costs could reshape corporate size and organizational structures.",
       "bullets": [
-        "AI lowers internal coordination and transaction costs",
-        "Smaller agile firms gain edge over huge conglomerates"
+        "AI alters in-house vs. outsourcing decisions",
+        "Lower coordination costs may shrink big firms"
       ]
     },
     {
       "source": "economist",
-      "short_headline": "Europe's banks rival Wall Street more than assumed",
-      "summary": "European lenders often suffer from Wall Street envy, yet their underlying performance compares favorably to American peers. Improved profitability and resilient balance sheets suggest the transatlantic gap is narrower than many investors assume.",
+      "short_headline": "European banks rival US peers better than thought",
+      "summary": "Despite frequent Wall Street envy, Europe's largest lenders compare favorably to American banks across key performance metrics. Improved profitability and solid capital buffers challenge the narrative of persistent transatlantic decline.",
       "bullets": [
-        "European lenders show surprisingly strong returns",
-        "Transatlantic banking gap is narrower than thought"
+        "Wall Street envy among EU banks is misplaced",
+        "European lenders show stronger resilience"
       ]
     },
     {
       "source": "economist",
-      "short_headline": "Europe struggles to diversify China supply chains",
-      "summary": "The European Union is working to reduce critical economic dependencies on China across manufacturing and strategic goods. However, shifting established trade routes and building alternative industrial capacity is proving slow and costly.",
+      "short_headline": "Europe struggles to diversify its supply chains",
+      "summary": "The European Union is working to reduce its deep economic reliance on China for critical goods and industrial inputs. However, building alternative trade routes and domestic capacity has proven costly and slow.",
       "bullets": [
-        "EU aims to cut key economic reliance on China",
-        "Reshoring and new trade routes remain costly"
+        "EU aims to cut economic reliance on China",
+        "Alternative supply routes prove slow to build"
       ]
     },
     {
       "source": "economist",
-      "short_headline": "Young workers are AI-proofing their future careers",
-      "summary": "Even before artificial intelligence fully reshapes white-collar employment, young people are actively adjusting what they study and train for. Many are pivoting toward skills and fields less exposed to automation.",
+      "short_headline": "Young workers are AI-proofing their careers",
+      "summary": "Even before artificial intelligence fully disrupts entry-level hiring, young people are shifting what skills they choose to study. Students are increasingly favoring hands-on trades and human-centric professions harder to automate.",
       "bullets": [
-        "Students shift studies ahead of AI job disruption",
-        "Focus grows on skills resistant to automation"
+        "Youth adapt study choices ahead of AI shifts",
+        "Growing focus on skills resistant to automation"
       ]
     }
   ],
   "capital_stories": [
     {
       "source": "capital",
-      "short_headline": "Все повече българи избират да се завърнат у дома",
-      "summary": "Данните показват нарастващ брой българи, които след години в чужбина решават да се приберат в страната. Основните двигатели са семейството, новите професионални възможности и търсенето на по-смислен живот, въпреки предизвикателствата при реадаптацията.",
+      "short_headline": "Все повече българи се завръщат от чужбина",
+      "summary": "Данните показват нарастващ брой българи, които избират да се приберат в страната след години живот зад граница. Основните мотиви са близостта до семейството, по-добрите кариерни възможности и търсенето на по-смислен живот у дома.",
       "bullets": [
-        "Повече българи се връщат от чужбина",
-        "Търсят семейна среда и кариерно развитие"
+        "Расте броят на завърналите се сънародници",
+        "Нови кариерни шансове привличат талантите"
       ]
     },
     {
       "source": "capital",
-      "short_headline": "БНБ прогнозира по-слаб растеж и по-висока инфлация",
-      "summary": "Българската народна банка очаква забавяне на икономическата активност и по-устойчив ръст на цените. Според актуалната прогноза на централната банка растежът на БВП през 2027 г. ще се забави до 2,3%.",
+      "short_headline": "БНБ прогнозира по-слаб ръст и по-висока инфлация",
+      "summary": "Българската народна банка очаква забавяне на икономическата активност в страната при продължаващ натиск върху цените. Според новата прогноза на институцията растежът на БВП през 2027 г. ще се забави до 2,3 процента.",
       "bullets": [
-        "БВП се очаква да нарасне с 2,3% през 2027 г.",
-        "Инфлационният натиск остава сравнително висок"
+        "Ръстът на БВП се забавя до 2,3% през 2027 г.",
+        "Цените ще продължат да растат сравнително бързо"
       ]
     },
     {
       "source": "capital",
-      "short_headline": "Държавата мести танкера Kairos в Бургаския залив",
-      "summary": "Изпълнителна агенция \"Морска администрация\" обяви обществена поръчка за преместването на заседналия край Созопол танкер Kairos. Прогнозната стойност на операцията по буксировка е 1,6 млн. евро без ДДС.",
+      "short_headline": "Държавата мести заседналия кораб Kairos в Бургас",
+      "summary": "Агенция Морска администрация обяви поръчка за преместване на танкера Kairos, който заседна край Созопол в края на ноември. Операцията по връщането му в Бургаския залив е с прогнозна стойност 1,6 млн. евро без ДДС.",
       "bullets": [
-        "Поръчка за 1,6 млн. евро без ДДС за буксировка",
-        "Корабът заседна край Созопол на 28 ноември"
+        "Поръчката за буксировка е за 1,6 млн. евро",
+        "Танкерът заседна край Созопол на 28 ноември"
       ]
     },
     {
       "source": "capital",
-      "short_headline": "БАСЕЛ предупреждава за хаос с екотаксите за техника",
-      "summary": "Неяснотите около екотаксите за електроника продължават след спирането на намалението им на 18 декември. Българската асоциация на електротехниката и електрониката поиска спешни мерки от правителството заради риска от по-високи цени за потребителите.",
+      "short_headline": "БАСЕЛ алармира за хаос с екотаксите за уреди",
+      "summary": "Неяснотите около размера на екотаксите принуждават потребителите да плащат по-скъпо за електроника и електроуреди. Българската асоциация на електротехниката и електрониката поиска спешни мерки от правителството след промените от 18 декември.",
       "bullets": [
-        "Бизнесът настоява за спешна намеса на властта",
-        "Има риск от поскъпване на електроуредите"
+        "Бизнесът не знае какви екотакси дължи",
+        "Потребителите плащат по-скъпо за електроуреди"
       ]
     },
     {
       "source": "capital",
-      "short_headline": "Три нови магистратски сдружения за една година",
-      "summary": "След три десетилетия с едва пет професионални организации на магистрати, през 2026 г. в България се появиха три нови сдружения. Тенденцията отразява опитите за нова легитимация и пренареждане на влиянието в съдебната система.",
+      "short_headline": "Онлайн пазаруването в България расте с 16%",
+      "summary": "Електронната търговия у нас отбелязва стабилен ръст от 16 процента въпреки динамичната бизнес среда. Седмичният обзор на Капитал представя и класация на 45-те водещи шивашки фабрики в България.",
       "bullets": [
-        "Създадени са три нови организации през 2026 г.",
-        "Показва разделение и търсене на влияние в системата"
+        "Ръст от 16% при онлайн покупките у нас",
+        "Класация на топ 45 шивашки фабрики в страната"
       ]
     }
   ],
   "trivia": {
-    "question": "Why did the world's shortest war last less than 45 minutes?",
-    "story": "The Anglo-Zanzibar War of August 27, 1896, lasted between 38 and 45 minutes, making it the shortest recorded war in history. It erupted after Sultan Khalid bin Barghash took power in Zanzibar without British approval, defying an ultimatum to step down. British warships opened fire on the royal palace at 9:02 a.m., quickly destroying its defenses and forcing a surrender before 9:45 a.m."
+    "question": "Which country has the most natural lakes in the world?",
+    "story": "Canada is home to more than 60 percent of all the natural lakes on Earth, boasting over two million of them. Roughly 9 percent of Canada's total surface area is covered by freshwater. This vast network was carved out by retreating glaciers at the end of the last Ice Age, leaving deep basins across the Canadian Shield."
   }
 }
