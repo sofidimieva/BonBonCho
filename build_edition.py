@@ -1,11 +1,13 @@
 import json
 import os
+import random
 import re
 import sys
-from datetime import datetime, timezone, timedelta
+import time
+from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 import feedparser
 from google import genai
@@ -146,24 +148,66 @@ def build_schema() -> dict:
     }
 
 
+def _is_retryable_gemini_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(
+        token in msg
+        for token in (
+            "503",
+            "unavailable",
+            "429",
+            "resource_exhausted",
+            "rate limit",
+            "500",
+            "internal",
+            "502",
+            "504",
+            "deadline",
+            "timed out",
+            "connection reset",
+        )
+    )
+
+
+def _extract_json_payload(raw_text: str) -> dict:
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw_text or "").strip(), flags=re.IGNORECASE).strip()
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+        if not match:
+            raise
+        return json.loads(match.group(0))
+
+
 def curate_with_gemini(econ_candidates: List[dict], cap_candidates: List[dict]) -> dict:
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
 
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    primary_model = (os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite").strip()
+    fallback_raw = (os.environ.get("GEMINI_FALLBACK_MODELS") or "").strip()
+    models = [primary_model]
+    for m in fallback_raw.split(","):
+        m = m.strip()
+        if m and m not in models:
+            models.append(m)
+
     client = genai.Client(api_key=api_key)
 
     prompt = f"""
 You are the editor of "The Bonboncho Times", a daily 800x480 e-paper edition.
-Curate, deduplicate, filter, and summarize today's news from the RSS candidates below.
+Curate, deduplicate, filter, verify with Google Search, and summarize today's news from the RSS candidates below.
 
 Rules:
 1. Cross-source deduplication: If The Economist and Capital cover the exact same news event, keep it only ONCE (preferring The Economist for global stories and Capital for Bulgarian stories) and replace any duplicate with the next best unique candidate.
-2. Strict Capital filter: Select EXACTLY 5 stories from Capital that are specifically about Bulgaria (Bulgarian economy, infrastructure, tech, finance, policy, or uplifting local stories). Exclude foreign news reprinted by Capital and exclude all native ads, PR, or sponsored posts. Keep short_headline, summary, and bullets in Bulgarian (Cyrillic).
-3. Economist selection: Select EXACTLY 5 stories from The Economist prioritizing infrastructure, technology, finance, geography, major global trends, or uplifting/positive ("nice to hear") stories. Keep short_headline, summary, and bullets in English.
-4. Formatting constraints per story:
-   - short_headline: max 65 characters
+2. Strict Capital filter: Select EXACTLY 5 stories from Capital that are specifically about Bulgaria (Bulgarian economy, infrastructure, tech, finance, policy, or uplifting local stories). Exclude foreign news reprinted by Capital and exclude all native ads, PR, or sponsored posts. Keep short_headline and summary in Bulgarian (Cyrillic).
+3. Economist selection: Select EXACTLY 5 stories from The Economist prioritizing infrastructure, technology, finance, geography, major global trends, or uplifting/positive ("nice to hear") stories. Keep short_headline and summary in English.
+4. Grounded summaries (NO teasers):
+   - Use Google Search to look up the actual facts, names, countries, and figures behind each selected story.
+   - NEVER write a vague teaser or generic description of what an article is about.
+   - If a headline asks a question (e.g., "Which economy performed best in 2026?"), answer it directly with the country/entity name, key metrics, and outcome in the opening sentence.
+   - short_headline: max 65 characters.
    - summary: a single cohesive 4-6 sentence paragraph explaining the topic, key findings, and main takeaway (no bullet points).
 5. Trivia: Generate 1 random interesting Geography or History fact with:
    - question: engaging opening question
@@ -176,18 +220,43 @@ Capital candidates:
 {json.dumps(cap_candidates, ensure_ascii=False)}
 """
 
-    response = client.models.generate_content(
-        model=model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=build_schema(),
-            temperature=0.4,
-        ),
-    )
-    if not response.text:
-        raise RuntimeError("Empty response from Gemini.")
-    return json.loads(response.text)
+    max_attempts_per_model = 5
+    base_delay = 4.0
+    last_exc: Optional[Exception] = None
+
+    for model_idx, model in enumerate(models):
+        for attempt in range(1, max_attempts_per_model + 1):
+            try:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=build_schema(),
+                        temperature=0.2,
+                        tools=[{"google_search": {}}],
+                    ),
+                )
+                if not response.text:
+                    raise RuntimeError("Empty response from Gemini.")
+                return _extract_json_payload(response.text)
+            except Exception as exc:
+                last_exc = exc
+                retryable = _is_retryable_gemini_error(exc)
+                if not retryable or attempt == max_attempts_per_model:
+                    print(f"Model {model} failed on attempt {attempt}/{max_attempts_per_model}: {exc}")
+                    break
+                sleep_s = min(60.0, base_delay * (2 ** (attempt - 1))) + random.uniform(0.5, 2.5)
+                print(
+                    f"Transient error on {model} (attempt {attempt}/{max_attempts_per_model}); "
+                    f"retrying in {sleep_s:.1f}s..."
+                )
+                time.sleep(sleep_s)
+
+        if model_idx + 1 < len(models):
+            print(f"Switching from {model} to fallback model {models[model_idx + 1]}...")
+
+    raise RuntimeError(f"All Gemini attempts failed. Last error: {last_exc}")
 
 
 def validate_brief(data: dict) -> None:
@@ -195,9 +264,13 @@ def validate_brief(data: dict) -> None:
     cap = data.get("capital_stories")
     trivia = data.get("trivia") or {}
     if not isinstance(econ, list) or len(econ) != 5:
-        raise ValueError(f"Expected exactly 5 economist_stories, got {len(econ) if isinstance(econ, list) else 'invalid'}.")
+        raise ValueError(
+            f"Expected exactly 5 economist_stories, got {len(econ) if isinstance(econ, list) else 'invalid'}."
+        )
     if not isinstance(cap, list) or len(cap) != 5:
-        raise ValueError(f"Expected exactly 5 capital_stories, got {len(cap) if isinstance(cap, list) else 'invalid'}.")
+        raise ValueError(
+            f"Expected exactly 5 capital_stories, got {len(cap) if isinstance(cap, list) else 'invalid'}."
+        )
     if not (trivia.get("question") or "").strip() or not (trivia.get("story") or "").strip():
         raise ValueError("Trivia question or story is missing.")
     for item in econ:
@@ -210,7 +283,9 @@ def validate_brief(data: dict) -> None:
             raise ValueError("Capital story missing summary.")
 
 
-def wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: int) -> List[str]:
+def wrap_lines(
+    draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: int
+) -> List[str]:
     words = (text or "").split()
     if not words:
         return []
@@ -239,7 +314,6 @@ def draw_swirl(draw: ImageDraw.ImageDraw, cx: int, cy: int, flip_x: int = 1) -> 
             pts.append((x, y))
         return pts
 
-    # Main graceful S-curve sweep
     main_curve = bezier(
         (cx + flip_x * 4, cy + 4),
         (cx + flip_x * 38, cy - 22),
@@ -247,11 +321,9 @@ def draw_swirl(draw: ImageDraw.ImageDraw, cx: int, cy: int, flip_x: int = 1) -> 
         (cx + flip_x * 116, cy - 6),
     )
     for i in range(len(main_curve) - 1):
-        # Taper line width slightly from thicker middle to fine tip
         w = 3 if 8 <= i <= 26 else (2 if 4 <= i <= 34 else 1)
         draw.line([main_curve[i], main_curve[i + 1]], fill=0, width=w)
 
-    # Secondary upper delicate curl
     top_curl = bezier(
         (cx + flip_x * 18, cy - 4),
         (cx + flip_x * 36, cy - 24),
@@ -260,11 +332,9 @@ def draw_swirl(draw: ImageDraw.ImageDraw, cx: int, cy: int, flip_x: int = 1) -> 
     )
     draw.line(top_curl, fill=0, width=1)
 
-    # Tiny terminal teardrop dots
     for dx, dy, r in ((117, -6, 2), (78, -6, 2)):
         px, py = cx + flip_x * dx, cy + dy
         draw.ellipse([px - r, py - r, px + r, py + r], fill=0)
-        
 
 
 def format_bg_date(dt: datetime) -> str:
@@ -274,13 +344,13 @@ def format_bg_date(dt: datetime) -> str:
 def render_front_page(data: dict, edition: int, date_str: str, out_path: Path) -> None:
     img = Image.new("L", (W, H), 255)
     d = ImageDraw.Draw(img)
-    d.fontmode = "1"  # Crisp pixel-aligned text for 1-bit ePaper (no gray blur)
+    d.fontmode = "1"
 
-    f_mast = pick_font(FONT_CANDIDATES_SERIF, 38)  # was 36
-    f_date = pick_font(FONT_CANDIDATES_BOLD, 17)   # was 16
-    f_sub = pick_font(FONT_CANDIDATES_REG, 15)     # was 14
-    f_col = pick_font(FONT_CANDIDATES_BOLD, 17)    # was 16
-    f_item = pick_font(FONT_CANDIDATES_REG, 18)    # was 16
+    f_mast = pick_font(FONT_CANDIDATES_SERIF, 38)
+    f_date = pick_font(FONT_CANDIDATES_BOLD, 17)
+    f_sub = pick_font(FONT_CANDIDATES_REG, 15)
+    f_col = pick_font(FONT_CANDIDATES_BOLD, 17)
+    f_item = pick_font(FONT_CANDIDATES_REG, 18)
 
     title = "The Bonboncho Times"
     tb = d.textbbox((0, 0), title, font=f_mast)
@@ -297,7 +367,7 @@ def render_front_page(data: dict, edition: int, date_str: str, out_path: Path) -
     mb = d.textbbox((0, 0), meta, font=f_date)
     d.text(((W - (mb[2] - mb[0])) // 2, 72), meta, font=f_date, fill=0)
 
-    subtitle = "малко новини, кафе и много целувки"
+    subtitle = "малко новини и много целувки"
     sb = d.textbbox((0, 0), subtitle, font=f_sub)
     d.text(((W - (sb[2] - sb[0])) // 2, 95), subtitle, font=f_sub, fill=0)
 
@@ -326,7 +396,7 @@ def render_front_page(data: dict, edition: int, date_str: str, out_path: Path) -
     draw_column(18, "БОНБОНЧО ИЗ СВЕТА", data["economist_stories"], 1)
     draw_column(mid_x + 18, "БОНБОНЧО ИЗ БЪЛГАРИЯ", data["capital_stories"], 6)
 
-    bw = img.point(lambda p: 255 if p > 175 else 0, mode="1")
+    bw = img.point(lambda p: 255 if p > 128 else 0, mode="1")
     bw.save(out_path)
 
 
@@ -335,13 +405,12 @@ def render_story_page(
 ) -> None:
     img = Image.new("L", (W, H), 255)
     d = ImageDraw.Draw(img)
-    d.fontmode = "1"  # Crisp 1-bit pixel edges for ePaper
+    d.fontmode = "1"
 
     f_meta = pick_font(FONT_CANDIDATES_BOLD, 15)
-    f_hl = pick_font(FONT_CANDIDATES_BOLD, 22)   # Smaller, balanced headline
+    f_hl = pick_font(FONT_CANDIDATES_BOLD, 22)
     f_body = pick_font(FONT_CANDIDATES_REG, 20)
 
-    # Top metadata row + thin horizontal rule
     left_meta = f"{header_label} • {page_num}/{TOTAL_PAGES}"
     right_meta = f"ИЗДАНИЕ № {edition}"
     d.text((24, 18), left_meta, font=f_meta, fill=0)
@@ -349,18 +418,15 @@ def render_story_page(
     d.text((W - 24 - (rb[2] - rb[0]), 18), right_meta, font=f_meta, fill=0)
     d.line([(24, 44), (W - 24, 44)], fill=0, width=2)
 
-    # Headline
     y = 60
     for line in wrap_lines(d, story.get("short_headline", ""), f_hl, W - 48)[:2]:
         d.text((24, y), line, font=f_hl, fill=0)
         y += 28
 
-    # Subtle divider below headline
     y += 12
     d.line([(24, y), (W - 24, y)], fill=0, width=1)
     y += 22
 
-    # Paragraph with left vertical accent bar
     bar_x = 24
     text_x = 42
     max_text_w = W - text_x - 24
@@ -381,33 +447,39 @@ def render_story_page(
     bw = img.point(lambda p: 255 if p > 128 else 0, mode="1")
     bw.save(out_path)
 
-def render_trivia_page(trivia: dict, out_path: Path) -> None:
+
+def render_trivia_page(trivia: dict, edition: int, out_path: Path) -> None:
     img = Image.new("L", (W, H), 255)
     d = ImageDraw.Draw(img)
+    d.fontmode = "1"
 
-    f_bar = pick_font(FONT_CANDIDATES_BOLD, 18)
-    f_q = pick_font(FONT_CANDIDATES_BOLD, 28)
-    f_body = pick_font(FONT_CANDIDATES_REG, 22)
+    f_meta = pick_font(FONT_CANDIDATES_BOLD, 15)
+    f_q = pick_font(FONT_CANDIDATES_BOLD, 24)
+    f_body = pick_font(FONT_CANDIDATES_REG, 20)
 
-    d.rectangle([0, 0, W, 46], fill=0)
-    d.text((18, 12), f"ГЕОГРАФИЯ И ИСТОРИЯ • {TOTAL_PAGES}/{TOTAL_PAGES}", font=f_bar, fill=255)
+    left_meta = f"ГЕОГРАФИЯ И ИСТОРИЯ • {TOTAL_PAGES}/{TOTAL_PAGES}"
+    right_meta = f"ИЗДАНИЕ № {edition}"
+    d.text((24, 18), left_meta, font=f_meta, fill=0)
+    rb = d.textbbox((0, 0), right_meta, font=f_meta)
+    d.text((W - 24 - (rb[2] - rb[0]), 18), right_meta, font=f_meta, fill=0)
+    d.line([(24, 44), (W - 24, 44)], fill=0, width=2)
 
-    y = 74
-    for line in wrap_lines(d, trivia.get("question", ""), f_q, W - 48)[:4]:
+    y = 64
+    for line in wrap_lines(d, trivia.get("question", ""), f_q, W - 48)[:3]:
         d.text((24, y), line, font=f_q, fill=0)
-        y += 38
+        y += 32
 
-    y += 16
-    d.line([(24, y), (W - 24, y)], fill=0, width=2)
-    y += 24
+    y += 12
+    d.line([(24, y), (W - 24, y)], fill=0, width=1)
+    y += 22
 
-    for line in wrap_lines(d, trivia.get("story", ""), f_body, W - 48)[:7]:
-        if y + 30 > H - 20:
+    for line in wrap_lines(d, trivia.get("story", ""), f_body, W - 48)[:8]:
+        if y + 28 > H - 20:
             break
         d.text((24, y), line, font=f_body, fill=0)
-        y += 30
+        y += 28
 
-    bw = img.point(lambda p: 255 if p > 175 else 0, mode="1")
+    bw = img.point(lambda p: 255 if p > 128 else 0, mode="1")
     bw.save(out_path)
 
 
@@ -445,6 +517,8 @@ def main() -> None:
         render_story_page(
             story, page_num, "БОНБОНЧО ИЗ БЪЛГАРИЯ", edition, out_dir / f"page_{page_num:02d}.png"
         )
+
+    render_trivia_page(data["trivia"], edition, out_dir / "page_12.png")
 
     Path("edition_latest.json").write_text(
         json.dumps({"edition": edition, "date": date_str, **data}, ensure_ascii=False, indent=2),
