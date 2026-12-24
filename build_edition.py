@@ -276,11 +276,11 @@ def render_front_page(data: dict, edition: int, date_str: str, out_path: Path) -
     d = ImageDraw.Draw(img)
     d.fontmode = "1"  # Crisp pixel-aligned text for 1-bit ePaper (no gray blur)
 
-    f_mast = pick_font(FONT_CANDIDATES_SERIF, 36)
-    f_date = pick_font(FONT_CANDIDATES_BOLD, 16)
-    f_sub = pick_font(FONT_CANDIDATES_REG, 14)
-    f_col = pick_font(FONT_CANDIDATES_BOLD, 16)
-    f_item = pick_font(FONT_CANDIDATES_REG, 16)
+    f_mast = pick_font(FONT_CANDIDATES_SERIF, 38)  # was 36
+    f_date = pick_font(FONT_CANDIDATES_BOLD, 17)   # was 16
+    f_sub = pick_font(FONT_CANDIDATES_REG, 15)     # was 14
+    f_col = pick_font(FONT_CANDIDATES_BOLD, 17)    # was 16
+    f_item = pick_font(FONT_CANDIDATES_REG, 18)    # was 16
 
     title = "The Bonboncho Times"
     tb = d.textbbox((0, 0), title, font=f_mast)
@@ -308,19 +308,20 @@ def render_front_page(data: dict, edition: int, date_str: str, out_path: Path) -
     d.line([(mid_x, 132), (mid_x, H - 16)], fill=0, width=1)
 
     def draw_column(col_x: int, heading: str, stories: List[dict], start_num: int) -> None:
-        d.text((col_x, 134), heading, font=f_col, fill=0)
-        d.line([(col_x, 158), (col_x + 362, 158)], fill=0, width=1)
-        y = 170
+        d.text((col_x, 132), heading, font=f_col, fill=0)
+        d.line([(col_x, 155), (col_x + 362, 155)], fill=0, width=1)
+        y = 164
+        line_h = 23
         for i, st in enumerate(stories):
             num = start_num + i
             hl = (st.get("short_headline") or "").strip()[:65]
             lines = wrap_lines(d, f"{num}. {hl}", f_item, 360)[:2]
             for line in lines:
-                if y + 22 > H - 14:
+                if y + line_h > H - 10:
                     break
                 d.text((col_x, y), line, font=f_item, fill=0)
-                y += 22
-            y += 12
+                y += line_h
+            y += 8
 
     draw_column(18, "БОНБОНЧО ИЗ СВЕТА", data["economist_stories"], 1)
     draw_column(mid_x + 18, "БОНБОНЧО ИЗ БЪЛГАРИЯ", data["capital_stories"], 6)
@@ -433,16 +434,17 @@ def main() -> None:
 
     render_front_page(data, edition, date_str, out_dir / "page_01.png")
 
- for idx, story in enumerate(data["economist_stories"]):
+    for idx, story in enumerate(data["economist_stories"]):
         page_num = 2 + idx
         render_story_page(
-            story, page_num, "БОНБОНЧО ИЗ СВЕТА", edition, out_dir / f"page_{page_num:02d}.png")
+            story, page_num, "БОНБОНЧО ИЗ СВЕТА", edition, out_dir / f"page_{page_num:02d}.png"
+        )
 
-for idx, story in enumerate(data["capital_stories"]):
-    page_num = 7 + idx
-    render_story_page(
-        story, page_num, "БОНБОНЧО ИЗ БЪЛГАРИЯ", edition, out_dir / f"page_{page_num:02d}.png")
-    render_trivia_page(data["trivia"], out_dir / "page_12.png")
+    for idx, story in enumerate(data["capital_stories"]):
+        page_num = 7 + idx
+        render_story_page(
+            story, page_num, "БОНБОНЧО ИЗ БЪЛГАРИЯ", edition, out_dir / f"page_{page_num:02d}.png"
+        )
 
     Path("edition_latest.json").write_text(
         json.dumps({"edition": edition, "date": date_str, **data}, ensure_ascii=False, indent=2),
