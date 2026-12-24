@@ -1,102 +1,62 @@
 {
-  "edition": 2,
+  "edition": 3,
   "date": "24 декември 2026",
   "economist_stories": [
     {
       "source": "economist",
       "short_headline": "Which economy performed best in 2026?",
-      "summary": "The Economist's annual ranking evaluates rich countries across GDP growth, stock-market returns, inflation, and employment. The 2026 assessment reveals unexpected winners that balanced steady prices with resilient job markets.",
-      "bullets": [
-        "Measures GDP, stocks, inflation, and jobs",
-        "Highlights resilient economies in 2026"
-      ]
+      "summary": "Every year The Economist compiles its annual scorecard to determine which rich economies delivered the strongest overall performance. The ranking evaluates countries across four key indicators: GDP growth, stock-market returns, inflation control, and job creation. Rather than relying on a single headline figure, this balanced approach highlights economies that managed to expand without overheating or sacrificing employment. The resulting comparison offers a clear snapshot of which nations navigated 2026's macroeconomic pressures most effectively."
     },
     {
       "source": "economist",
-      "short_headline": "AI is set to redraw the boundaries of firms",
-      "summary": "Artificial intelligence is changing not only how tasks are done inside businesses, but also which activities companies keep in-house versus outsource. Lower coordination costs could reshape corporate size and organizational structures.",
-      "bullets": [
-        "AI alters in-house vs. outsourcing decisions",
-        "Lower coordination costs may shrink big firms"
-      ]
+      "short_headline": "AI is set to redraw corporate boundaries",
+      "summary": "Artificial intelligence is doing more than just automating routine office tasks; it is poised to reshape the fundamental structure of modern corporations. By dramatically lowering the cost of coordination, research, and software development, AI tools alter what firms choose to build in-house versus outsource. Smaller teams can now accomplish work that once required sprawling departments, prompting executives to rethink organizational scale. Ultimately, this shift could redefine both corporate size and how value is distributed across supply chains."
     },
     {
       "source": "economist",
-      "short_headline": "European banks rival US peers better than thought",
-      "summary": "Despite frequent Wall Street envy, Europe's largest lenders compare favorably to American banks across key performance metrics. Improved profitability and solid capital buffers challenge the narrative of persistent transatlantic decline.",
-      "bullets": [
-        "Wall Street envy among EU banks is misplaced",
-        "European lenders show stronger resilience"
-      ]
+      "short_headline": "European banks rival Wall Street better than expected",
+      "summary": "For years, European lenders have been viewed as sluggish underperformers compared with the dominant banking giants of Wall Street. However, a closer look at recent financial metrics suggests that Europe's banks compare far more favorably to their American counterparts than conventional wisdom allows. Improved profitability, stronger balance sheets, and resilient operations have narrowed the perceived transatlantic gap. The takeaway is that European investors and policymakers may have been overlooking a quiet banking recovery on their own doorstep."
     },
     {
       "source": "economist",
-      "short_headline": "Europe struggles to diversify its supply chains",
-      "summary": "The European Union is working to reduce its deep economic reliance on China for critical goods and industrial inputs. However, building alternative trade routes and domestic capacity has proven costly and slow.",
-      "bullets": [
-        "EU aims to cut economic reliance on China",
-        "Alternative supply routes prove slow to build"
-      ]
+      "short_headline": "Young workers are AI-proofing their career paths",
+      "summary": "Rather than waiting passively for automation to disrupt the labor market, young people are proactively adapting their educational and career choices. Faced with rapid advances in generative AI, students and early-career workers are gravitating toward skills and fields less vulnerable to algorithmic replacement. This behavioral shift is already visible before widespread technological displacement has even fully materialized. By adjusting what they learn today, the next generation is actively building resilience against tomorrow's workplace transformations."
     },
     {
       "source": "economist",
-      "short_headline": "Young workers are AI-proofing their careers",
-      "summary": "Even before artificial intelligence fully disrupts entry-level hiring, young people are shifting what skills they choose to study. Students are increasingly favoring hands-on trades and human-centric professions harder to automate.",
-      "bullets": [
-        "Youth adapt study choices ahead of AI shifts",
-        "Growing focus on skills resistant to automation"
-      ]
+      "short_headline": "Europe struggles to diversify away from China",
+      "summary": "The European Union has made reducing its strategic economic dependencies on China a central policy priority. Yet putting de-risking into practice has proven far more complicated than announcing political targets. Deeply entrenched manufacturing networks, cost advantages, and specialized material inputs make rapid decoupling exceedingly difficult for European businesses. Europe's experience underscores that reshaping global supply chains is a slow, costly endeavor that requires sustained industrial investment."
     }
   ],
   "capital_stories": [
     {
       "source": "capital",
-      "short_headline": "Все повече българи се завръщат от чужбина",
-      "summary": "Данните показват нарастващ брой българи, които избират да се приберат в страната след години живот зад граница. Основните мотиви са близостта до семейството, по-добрите кариерни възможности и търсенето на по-смислен живот у дома.",
-      "bullets": [
-        "Расте броят на завърналите се сънародници",
-        "Нови кариерни шансове привличат талантите"
-      ]
+      "short_headline": "Все повече българи избират да се завърнат в страната",
+      "summary": "Актуалните данни показват устойчива тенденция на българи, които след години живот и работа в чужбина решават да се приберат у дома. Сред водещите мотиви за тази стъпка са близостта до семейството, разширените възможности за професионално развитие и търсенето на по-смислен живот. Въпреки положителния импулс, завръщащите се често се сблъскват с редица практически и институционални предизвикателства при своята реадаптация. Нагласите им обаче показват нарастващо доверие, че в България могат да се реализират значими лични и кариерни проекти."
     },
     {
       "source": "capital",
-      "short_headline": "БНБ прогнозира по-слаб ръст и по-висока инфлация",
-      "summary": "Българската народна банка очаква забавяне на икономическата активност в страната при продължаващ натиск върху цените. Според новата прогноза на институцията растежът на БВП през 2027 г. ще се забави до 2,3 процента.",
-      "bullets": [
-        "Ръстът на БВП се забавя до 2,3% през 2027 г.",
-        "Цените ще продължат да растат сравнително бързо"
-      ]
+      "short_headline": "БНБ прогнозира забавяне на БВП и по-висока инфлация",
+      "summary": "В последната си макроикономическа прогноза Българската народна банка предвижда забавяне на икономическата активност в страната и запазване на по-висок ценови натиск. Според оценките на централната банка растежът на брутния вътрешен продукт през 2027 г. ще се забави до 2.3 процента. С този доклад БНБ се присъединява към останалите институции, които очертават по-внимателни икономически перспективи за България в близък план. За домакинствата и бизнеса това означава необходимост от по-голяма финансова предпазливост на фона на по-умерения растеж."
     },
     {
       "source": "capital",
-      "short_headline": "Държавата мести заседналия кораб Kairos в Бургас",
-      "summary": "Агенция Морска администрация обяви поръчка за преместване на танкера Kairos, който заседна край Созопол в края на ноември. Операцията по връщането му в Бургаския залив е с прогнозна стойност 1,6 млн. евро без ДДС.",
-      "bullets": [
-        "Поръчката за буксировка е за 1,6 млн. евро",
-        "Танкерът заседна край Созопол на 28 ноември"
-      ]
+      "short_headline": "Държавата мести танкера Kairos в Бургаския залив",
+      "summary": "Изпълнителна агенция Морска администрация стартира обществена поръчка за преместването на танкера Kairos, който заседна край Созопол в края на ноември. Прогнозната стойност на операцията възлиза на 1.6 млн. евро без ДДС, като поканата за договаряне е отправена към специализираното дружество БМФ таг сървис. Решението бележи ключова стъпка към безопасното отстраняване на плавателния съд от акваторията край Созопол и връщането му в Бургаския залив. Целта на властите е да минимизират екологичните и навигационните рискове по българското Черноморие."
     },
     {
       "source": "capital",
-      "short_headline": "БАСЕЛ алармира за хаос с екотаксите за уреди",
-      "summary": "Неяснотите около размера на екотаксите принуждават потребителите да плащат по-скъпо за електроника и електроуреди. Българската асоциация на електротехниката и електрониката поиска спешни мерки от правителството след промените от 18 декември.",
-      "bullets": [
-        "Бизнесът не знае какви екотакси дължи",
-        "Потребителите плащат по-скъпо за електроуреди"
-      ]
+      "short_headline": "БАСЕЛ предупреди за продължаващ хаос с екотаксите",
+      "summary": "Българската асоциация на електротехниката и електрониката алармира, че липсата на яснота около екотаксите продължава да създава сериозно напрежение в сектора. След влизането в сила на спирането на намалението от 18 декември производителите и вносителите нямат сигурност какви точно такси дължат. Организацията официално поиска спешни мерки от премиера и екоминистъра, както и въвеждане на справедливи и предвидими ставки. Без бързо регулаторно решение несигурността може да доведе до по-високи крайни цени на електроуредите и електрониката за потребителите."
     },
     {
       "source": "capital",
-      "short_headline": "Онлайн пазаруването в България расте с 16%",
-      "summary": "Електронната търговия у нас отбелязва стабилен ръст от 16 процента въпреки динамичната бизнес среда. Седмичният обзор на Капитал представя и класация на 45-те водещи шивашки фабрики в България.",
-      "bullets": [
-        "Ръст от 16% при онлайн покупките у нас",
-        "Класация на топ 45 шивашки фабрики в страната"
-      ]
+      "short_headline": "Три нови магистратски сдружения възникнаха за година",
+      "summary": "Съдебната система в България отбеляза необичайна институционална динамика през 2026 г. с появата на три нови магистратски сдружения в рамките на една година. За сравнение, през предходните три десетилетия в страната са действали общо пет професионални организации на съдии, прокурори и следователи. Новите обединения отразяват засиления стремеж на различни групи в системата към легитимация и представителство в напрегната обществена среда. Тази фрагментация показва дълбоки промени в начина, по който българските магистрати отстояват позициите си."
     }
   ],
   "trivia": {
-    "question": "Which country has the most natural lakes in the world?",
-    "story": "Canada is home to more than 60 percent of all the natural lakes on Earth, boasting over two million of them. Roughly 9 percent of Canada's total surface area is covered by freshwater. This vast network was carved out by retreating glaciers at the end of the last Ice Age, leaving deep basins across the Canadian Shield."
+    "question": "Which U.S. state is simultaneously the northernmost, westernmost, and easternmost state in the country?",
+    "story": "The answer is Alaska, thanks to the way the Aleutian Islands stretch across the Pacific Ocean. While most of the state sits firmly in the Western Hemisphere, the westernmost islands cross the 180th meridian of longitude into the Eastern Hemisphere. That geographic quirk makes Semisopochnoi Island in the Aleutians the easternmost point of the United States by longitude. As a result, Alaska holds three of the four cardinal extreme records for the country at once."
   }
 }
