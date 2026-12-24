@@ -125,12 +125,8 @@ def build_schema() -> dict:
             "source": {"type": "STRING", "enum": ["economist", "capital"]},
             "short_headline": {"type": "STRING"},
             "summary": {"type": "STRING"},
-            "bullets": {
-                "type": "ARRAY",
-                "items": {"type": "STRING"},
-            },
         },
-        "required": ["source", "short_headline", "summary", "bullets"],
+        "required": ["source", "short_headline", "summary"],
     }
     return {
         "type": "OBJECT",
@@ -168,8 +164,7 @@ Rules:
 3. Economist selection: Select EXACTLY 5 stories from The Economist prioritizing infrastructure, technology, finance, geography, major global trends, or uplifting/positive ("nice to hear") stories. Keep short_headline, summary, and bullets in English.
 4. Formatting constraints per story:
    - short_headline: max 65 characters
-   - summary: 2-3 crisp sentences
-   - bullets: exactly 2 short key takeaways/facts (max 55 characters each)
+   - summary: a single cohesive 4-6 sentence paragraph explaining the topic, key findings, and main takeaway (no bullet points).
 5. Trivia: Generate 1 random interesting Geography or History fact with:
    - question: engaging opening question
    - story: 3-4 sentence answer/story
@@ -207,12 +202,12 @@ def validate_brief(data: dict) -> None:
         raise ValueError("Trivia question or story is missing.")
     for item in econ:
         item["source"] = "economist"
-        if len(item.get("bullets", [])) < 2:
-            raise ValueError("Economist story missing 2 bullets.")
+        if not (item.get("summary") or "").strip():
+            raise ValueError("Economist story missing summary.")
     for item in cap:
         item["source"] = "capital"
-        if len(item.get("bullets", [])) < 2:
-            raise ValueError("Capital story missing 2 bullets.")
+        if not (item.get("summary") or "").strip():
+            raise ValueError("Capital story missing summary.")
 
 
 def wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: int) -> List[str]:
@@ -334,44 +329,56 @@ def render_front_page(data: dict, edition: int, date_str: str, out_path: Path) -
     bw.save(out_path)
 
 
-def render_story_page(story: dict, page_num: int, header_label: str, out_path: Path) -> None:
+def render_story_page(
+    story: dict, page_num: int, header_label: str, edition: int, out_path: Path
+) -> None:
     img = Image.new("L", (W, H), 255)
     d = ImageDraw.Draw(img)
+    d.fontmode = "1"  # Crisp 1-bit pixel edges for ePaper
 
-    f_bar = pick_font(FONT_CANDIDATES_BOLD, 18)
-    f_hl = pick_font(FONT_CANDIDATES_BOLD, 26)
+    f_meta = pick_font(FONT_CANDIDATES_BOLD, 15)
+    f_hl = pick_font(FONT_CANDIDATES_BOLD, 22)   # Smaller, balanced headline
     f_body = pick_font(FONT_CANDIDATES_REG, 20)
-    f_bul = pick_font(FONT_CANDIDATES_REG, 18)
 
-    d.rectangle([0, 0, W, 46], fill=0)
-    d.text((18, 12), f"{header_label} • {page_num}/{TOTAL_PAGES}", font=f_bar, fill=255)
+    # Top metadata row + thin horizontal rule
+    left_meta = f"{header_label} • {page_num}/{TOTAL_PAGES}"
+    right_meta = f"ИЗДАНИЕ № {edition}"
+    d.text((24, 18), left_meta, font=f_meta, fill=0)
+    rb = d.textbbox((0, 0), right_meta, font=f_meta)
+    d.text((W - 24 - (rb[2] - rb[0]), 18), right_meta, font=f_meta, fill=0)
+    d.line([(24, 44), (W - 24, 44)], fill=0, width=2)
 
-    y = 66
-    for line in wrap_lines(d, story.get("short_headline", ""), f_hl, W - 48)[:3]:
+    # Headline
+    y = 60
+    for line in wrap_lines(d, story.get("short_headline", ""), f_hl, W - 48)[:2]:
         d.text((24, y), line, font=f_hl, fill=0)
-        y += 34
-
-    y += 10
-    d.line([(24, y), (W - 24, y)], fill=0, width=2)
-    y += 18
-
-    for line in wrap_lines(d, story.get("summary", ""), f_body, W - 48)[:6]:
-        d.text((24, y), line, font=f_body, fill=0)
         y += 28
 
-    y += 14
-    for b in (story.get("bullets") or [])[:2]:
-        b_text = f"• {(b or '').strip()[:55]}"
-        for line in wrap_lines(d, b_text, f_bul, W - 64)[:2]:
-            if y + 24 > H - 20:
-                break
-            d.text((36, y), line, font=f_bul, fill=0)
-            y += 24
-        y += 6
+    # Subtle divider below headline
+    y += 12
+    d.line([(24, y), (W - 24, y)], fill=0, width=1)
+    y += 22
 
-    bw = img.point(lambda p: 255 if p > 175 else 0, mode="1")
+    # Paragraph with left vertical accent bar
+    bar_x = 24
+    text_x = 42
+    max_text_w = W - text_x - 24
+    line_h = 28
+
+    paragraph_lines = wrap_lines(d, story.get("summary", ""), f_body, max_text_w)
+    max_lines = max(1, (H - 24 - y) // line_h)
+    visible_lines = paragraph_lines[:max_lines]
+
+    if visible_lines:
+        bar_bottom = y + (len(visible_lines) - 1) * line_h + 22
+        d.line([(bar_x, y + 2), (bar_x, bar_bottom)], fill=0, width=3)
+
+    for line in visible_lines:
+        d.text((text_x, y), line, font=f_body, fill=0)
+        y += line_h
+
+    bw = img.point(lambda p: 255 if p > 128 else 0, mode="1")
     bw.save(out_path)
-
 
 def render_trivia_page(trivia: dict, out_path: Path) -> None:
     img = Image.new("L", (W, H), 255)
@@ -426,14 +433,15 @@ def main() -> None:
 
     render_front_page(data, edition, date_str, out_dir / "page_01.png")
 
-    for idx, story in enumerate(data["economist_stories"]):
+ for idx, story in enumerate(data["economist_stories"]):
         page_num = 2 + idx
-        render_story_page(story, page_num, "БОНБОНЧО ИЗ СВЕТА", out_dir / f"page_{page_num:02d}.png")
+        render_story_page(
+            story, page_num, "БОНБОНЧО ИЗ СВЕТА", edition, out_dir / f"page_{page_num:02d}.png")
 
-    for idx, story in enumerate(data["capital_stories"]):
-        page_num = 7 + idx
-        render_story_page(story, page_num, "БОНБОНЧО ИЗ БЪЛГАРИЯ", out_dir / f"page_{page_num:02d}.png")
-
+for idx, story in enumerate(data["capital_stories"]):
+    page_num = 7 + idx
+    render_story_page(
+        story, page_num, "БОНБОНЧО ИЗ БЪЛГАРИЯ", edition, out_dir / f"page_{page_num:02d}.png")
     render_trivia_page(data["trivia"], out_dir / "page_12.png")
 
     Path("edition_latest.json").write_text(
